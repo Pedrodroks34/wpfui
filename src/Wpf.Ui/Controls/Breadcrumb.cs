@@ -14,6 +14,7 @@ using Wpf.Ui.Controls.Interfaces;
 namespace Wpf.Ui.Controls;
 
 [TemplatePart(Name = "PART_Root", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
+[TemplatePart(Name = "PART_Expander", Type = typeof(System.Windows.Controls.Primitives.ButtonBase))]
 public class Breadcrumb : System.Windows.Controls.Control
 {
     public static readonly DependencyProperty CurrentProperty = DependencyProperty.Register(nameof(Current),
@@ -43,6 +44,15 @@ public class Breadcrumb : System.Windows.Controls.Control
     public static readonly DependencyProperty ShowsOriginProperty = DependencyProperty.RegisterAttached("ShowsOrigin",
         typeof(bool), typeof(Breadcrumb), new PropertyMetadata(false));
 
+    public static readonly DependencyProperty RootTrailingProperty = DependencyProperty.Register(nameof(RootTrailing),
+        typeof(UIElement), typeof(Breadcrumb), new PropertyMetadata(null));
+
+    public static readonly DependencyProperty ShowsExpanderProperty = DependencyProperty.Register(nameof(ShowsExpander),
+        typeof(bool), typeof(Breadcrumb), new PropertyMetadata(false));
+
+    public static readonly DependencyProperty IsExpandedProperty = DependencyProperty.Register(nameof(IsExpanded),
+        typeof(bool), typeof(Breadcrumb), new PropertyMetadata(false));
+
     private static readonly DependencyProperty PageHeaderProperty = DependencyProperty.Register("PageHeader",
         typeof(string), typeof(Breadcrumb), new PropertyMetadata(String.Empty, OnPageHeaderChanged));
 
@@ -50,6 +60,8 @@ public class Breadcrumb : System.Windows.Controls.Control
         RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Breadcrumb));
 
     private System.Windows.Controls.Primitives.ButtonBase? _root;
+
+    private System.Windows.Controls.Primitives.ButtonBase? _expander;
 
     private Frame? _frame;
 
@@ -68,6 +80,8 @@ public class Breadcrumb : System.Windows.Controls.Control
     private bool _showingOrigin;
 
     public event EventHandler? RootItemChanged;
+
+    public event EventHandler? ExpanderClicked;
 
     public INavigationItem? RootItem { get; private set; }
 
@@ -93,6 +107,24 @@ public class Breadcrumb : System.Windows.Controls.Control
     {
         get => (SymbolRegular)GetValue(IconProperty);
         set => SetValue(IconProperty, value);
+    }
+
+    public UIElement? RootTrailing
+    {
+        get => (UIElement?)GetValue(RootTrailingProperty);
+        set => SetValue(RootTrailingProperty, value);
+    }
+
+    public bool ShowsExpander
+    {
+        get => (bool)GetValue(ShowsExpanderProperty);
+        set => SetValue(ShowsExpanderProperty, value);
+    }
+
+    public bool IsExpanded
+    {
+        get => (bool)GetValue(IsExpandedProperty);
+        set => SetValue(IsExpandedProperty, value);
     }
 
     public bool HasSubPage => (bool)GetValue(HasSubPageProperty);
@@ -132,12 +164,19 @@ public class Breadcrumb : System.Windows.Controls.Control
         if (_root != null)
             _root.Click -= OnRootClick;
 
+        if (_expander != null)
+            _expander.Click -= OnExpanderClick;
+
         base.OnApplyTemplate();
 
         _root = GetTemplateChild("PART_Root") as System.Windows.Controls.Primitives.ButtonBase;
+        _expander = GetTemplateChild("PART_Expander") as System.Windows.Controls.Primitives.ButtonBase;
 
         if (_root != null)
             _root.Click += OnRootClick;
+
+        if (_expander != null)
+            _expander.Click += OnExpanderClick;
     }
 
     protected virtual void OnNavigated(INavigation sender, RoutedNavigationEventArgs e)
@@ -294,6 +333,11 @@ public class Breadcrumb : System.Windows.Controls.Control
     }
 
     private bool IsNavigationPage(object content) => Navigation?.Current is INavigationItem item && item.PageType != null && item.PageType == content.GetType();
+
+    private void OnExpanderClick(object sender, RoutedEventArgs e)
+    {
+        ExpanderClicked?.Invoke(this, EventArgs.Empty);
+    }
 
     private void OnRootClick(object sender, RoutedEventArgs e)
     {

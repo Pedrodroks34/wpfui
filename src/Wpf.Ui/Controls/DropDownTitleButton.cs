@@ -25,6 +25,9 @@ public class DropDownTitleButton : Button
     public static readonly DependencyProperty DropDownOffsetProperty = DependencyProperty.Register(nameof(DropDownOffset),
         typeof(Point), typeof(DropDownTitleButton), new PropertyMetadata(new Point(0, 4)));
 
+    public static readonly DependencyProperty IsFlatProperty = DependencyProperty.Register(nameof(IsFlat),
+        typeof(bool), typeof(DropDownTitleButton), new PropertyMetadata(false));
+
     static DropDownTitleButton()
     {
         DefaultStyleKeyProperty.OverrideMetadata(typeof(DropDownTitleButton), new FrameworkPropertyMetadata(typeof(DropDownTitleButton)));
@@ -64,6 +67,12 @@ public class DropDownTitleButton : Button
     {
         get => (Point)GetValue(DropDownOffsetProperty);
         set => SetValue(DropDownOffsetProperty, value);
+    }
+
+    public bool IsFlat
+    {
+        get => (bool)GetValue(IsFlatProperty);
+        set => SetValue(IsFlatProperty, value);
     }
 
     protected override void OnClick()
